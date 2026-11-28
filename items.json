@@ -2,6 +2,7 @@
   {
     "id": "storm-emeralda-shrink",
     "name": "ストームエメラルダ",
+    "type": "box",
     "condition": "shrink_yes",
     "jan": "4521329462233",
     "store": "kaitori_homura",
@@ -10,9 +11,20 @@
   {
     "id": "storm-emeralda-noshrink",
     "name": "ストームエメラルダ",
+    "type": "box",
     "condition": "shrink_no",
     "jan": "4521329462233",
     "store": "kaitori_homura",
     "url": "https://kaitori-homura.com/products/6934"
+  },
+  {
+    "id": "glaceon-ex-sar-206-psa10",
+    "name": "ポケモンカード PSA10 グレイシアex SAR 206/187",
+    "type": "psa",
+    "condition": "psa10",
+    "jan": "8210452061870",
+    "store": "morimori_kaitori",
+    "price_label": "通常",
+    "url": "https://www.morimori-kaitori.jp/category/2401009/product/350749"
   }
 ]
