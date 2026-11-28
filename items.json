@@ -1,0 +1,18 @@
+[
+  {
+    "id": "storm-emeralda-shrink",
+    "name": "ストームエメラルダ",
+    "condition": "shrink_yes",
+    "jan": "4521329462233",
+    "store": "kaitori_homura",
+    "url": "https://kaitori-homura.com/products/6933"
+  },
+  {
+    "id": "storm-emeralda-noshrink",
+    "name": "ストームエメラルダ",
+    "condition": "shrink_no",
+    "jan": "4521329462233",
+    "store": "kaitori_homura",
+    "url": "https://kaitori-homura.com/products/6934"
+  }
+]
