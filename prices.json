@@ -1,0 +1,33 @@
+{
+  "updated_at": "2026-11-29T00:34:52.166540+09:00",
+  "items": [
+    {
+      "id": "storm-emeralda-shrink",
+      "name": "ストームエメラルダ",
+      "condition": "shrink_yes",
+      "jan": "4521329462233",
+      "store": "kaitori_homura",
+      "url": "https://kaitori-homura.com/products/6933",
+      "page_title": "",
+      "price": 6000,
+      "prev_price": null,
+      "diff": 0,
+      "status": "ok",
+      "updated_at": "2026-11-29T00:34:52.166540+09:00"
+    },
+    {
+      "id": "storm-emeralda-noshrink",
+      "name": "ストームエメラルダ",
+      "condition": "shrink_no",
+      "jan": "4521329462233",
+      "store": "kaitori_homura",
+      "url": "https://kaitori-homura.com/products/6934",
+      "page_title": "",
+      "price": 5600,
+      "prev_price": null,
+      "diff": 0,
+      "status": "ok",
+      "updated_at": "2026-11-29T00:34:52.166540+09:00"
+    }
+  ]
+}
