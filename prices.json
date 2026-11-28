@@ -1,37 +1,40 @@
 {
-  "updated_at": "2026-11-29T00:48:42.281752+09:00",
+  "updated_at": "2026-11-29T00:52:19.548978+09:00",
   "items": [
     {
       "id": "storm-emeralda-shrink",
       "name": "ストームエメラルダ",
+      "type": "box",
       "condition": "shrink_yes",
       "jan": "4521329462233",
       "store": "kaitori_homura",
       "url": "https://kaitori-homura.com/products/6933",
-      "page_title": "",
+      "page_title": "買取ホムラ",
       "price": 6000,
       "prev_price": 6000,
       "diff": 0,
       "status": "ok",
-      "updated_at": "2026-11-29T00:48:42.281752+09:00"
+      "updated_at": "2026-11-29T00:52:19.548978+09:00"
     },
     {
       "id": "storm-emeralda-noshrink",
       "name": "ストームエメラルダ",
+      "type": "box",
       "condition": "shrink_no",
       "jan": "4521329462233",
       "store": "kaitori_homura",
       "url": "https://kaitori-homura.com/products/6934",
-      "page_title": "",
+      "page_title": "買取ホムラ",
       "price": 5600,
       "prev_price": 5600,
       "diff": 0,
       "status": "ok",
-      "updated_at": "2026-11-29T00:48:42.281752+09:00"
+      "updated_at": "2026-11-29T00:52:19.548978+09:00"
     },
     {
       "id": "glaceon-ex-sar-206-psa10",
       "name": "ポケモンカード PSA10 グレイシアex SAR 206/187",
+      "type": "psa",
       "condition": "psa10",
       "jan": "8210452061870",
       "store": "morimori_kaitori",
@@ -40,9 +43,9 @@
       "price": null,
       "prev_price": null,
       "diff": 0,
-      "status": "error:Error",
+      "status": "error:Error:Page.goto: net::ERR_EMPTY_RESPONSE at https://www.morimori-kaitori.jp/category/2401009/product/350749?_t=1795881148",
       "updated_at": null,
-      "last_checked_at": "2026-11-29T00:48:42.281752+09:00"
+      "last_checked_at": "2026-11-29T00:52:19.548978+09:00"
     }
   ]
 }
