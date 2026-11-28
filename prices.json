@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T00:52:19.548978+09:00",
+  "updated_at": "2026-11-29T00:56:35.550893+09:00",
   "items": [
     {
       "id": "storm-emeralda-shrink",
@@ -14,7 +14,7 @@
       "prev_price": 6000,
       "diff": 0,
       "status": "ok",
-      "updated_at": "2026-11-29T00:52:19.548978+09:00"
+      "updated_at": "2026-11-29T00:56:35.550893+09:00"
     },
     {
       "id": "storm-emeralda-noshrink",
@@ -29,7 +29,7 @@
       "prev_price": 5600,
       "diff": 0,
       "status": "ok",
-      "updated_at": "2026-11-29T00:52:19.548978+09:00"
+      "updated_at": "2026-11-29T00:56:35.550893+09:00"
     },
     {
       "id": "glaceon-ex-sar-206-psa10",
@@ -43,9 +43,9 @@
       "price": null,
       "prev_price": null,
       "diff": 0,
-      "status": "error:Error:Page.goto: net::ERR_EMPTY_RESPONSE at https://www.morimori-kaitori.jp/category/2401009/product/350749?_t=1795881148",
+      "status": "error:Error:Page.goto: net::ERR_EMPTY_RESPONSE at https://www.morimori-kaitori.jp/category/2401009/product/350749",
       "updated_at": null,
-      "last_checked_at": "2026-11-29T00:52:19.548978+09:00"
+      "last_checked_at": "2026-11-29T00:56:35.550893+09:00"
     }
   ]
 }
