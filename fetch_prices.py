@@ -21,10 +21,21 @@ def with_cache_buster(url: str) -> str:
 
 
 def parse_yen(text: str) -> int | None:
-    match = re.search(r"([1-9][0-9,]*)\s*円", text.replace("\u3000", " "))
+    normalized = text.replace("\u3000", " ").replace(",", "")
+    match = re.search(r"([1-9][0-9]*)\s*円", normalized)
+    if not match:
+        match = re.search(r"[¥￥]\s*([1-9][0-9]*)", normalized)
     if not match:
         return None
-    return int(match.group(1).replace(",", ""))
+    return int(match.group(1))
+
+
+def get_page_title(page) -> str:
+    if page.locator("h1").count() > 0:
+        t = page.locator("h1").first.inner_text().strip()
+        if t:
+            return t
+    return page.title().strip()
 
 
 def extract_homura_price(page) -> tuple[int | None, str]:
@@ -32,9 +43,8 @@ def extract_homura_price(page) -> tuple[int | None, str]:
     メイン商品エリアから買取価格（円）とページタイトルを抽出する。
     下部「強化買取商品」の金額を拾わないよう、本文テキストから「買取価格（税込）」付近を優先探索する。
     """
-    title = page.locator("h1").first.inner_text().strip() if page.locator("h1").count() > 0 else ""
+    title = get_page_title(page)
 
-    # よくある価格要素の候補を順に確認
     selectors = [
         "text=買取価格（税込）",
         "text=買取金額（税込）",
@@ -42,13 +52,13 @@ def extract_homura_price(page) -> tuple[int | None, str]:
     for sel in selectors:
         loc = page.locator(sel).first
         if loc.count() > 0:
-            # 親要素または周辺テキストから金額を抽出
-            parent_text = loc.locator("xpath=ancestor::*[self::div or self::section or self::tr][1]").inner_text()
+            parent_text = loc.locator(
+                "xpath=ancestor::*[self::div or self::section or self::tr][1]"
+            ).inner_text()
             price = parse_yen(parent_text)
             if price is not None:
                 return price, title
 
-    # フォールバック：先頭〜中盤のテキストから「買取価格」直後の金額を探す
     body_text = page.locator("body").inner_text()
     idx = body_text.find("買取価格")
     if idx != -1:
@@ -58,6 +68,49 @@ def extract_homura_price(page) -> tuple[int | None, str]:
             return price, title
 
     return None, title
+
+
+def extract_morimori_price(page, price_label: str = "通常") -> tuple[int | None, str]:
+    """
+    森森買取ページから「通常買取（買取価格）」を抽出する。
+    「※預かり買取価格」「※即フリ買取価格」より手前の通常買取欄を優先する。
+    """
+    title = get_page_title(page)
+    body_text = page.locator("body").inner_text()
+
+    if price_label in ("通常", "通常買取", ""):
+        azukari_idx = body_text.find("※預かり買取価格")
+        search_area = body_text[:azukari_idx] if azukari_idx != -1 else body_text
+
+        matches = list(re.finditer(r"買取価格", search_area))
+        for m in reversed(matches):
+            snippet = search_area[m.start() : m.start() + 80]
+            price = parse_yen(snippet)
+            if price is not None:
+                return price, title
+
+    idx = body_text.find(price_label)
+    if idx != -1:
+        price = parse_yen(body_text[idx : idx + 150])
+        if price is not None:
+            return price, title
+
+    return None, title
+
+
+def resolve_store_and_type(item: dict) -> tuple[str | None, str | None]:
+    item_type = item.get("type", "box")
+    store = item.get("store")
+
+    if item_type == "box":
+        if store != "kaitori_homura":
+            return None, "invalid_store_for_box"
+        return "kaitori_homura", None
+
+    if item_type == "psa":
+        return "morimori_kaitori", None
+
+    return None, "unknown_item_type"
 
 
 def load_previous_prices() -> dict:
@@ -94,6 +147,29 @@ def main():
         page = context.new_page()
 
         for item in items:
+            item_type = item.get("type", "box")
+            resolved_store, rule_err = resolve_store_and_type(item)
+            prev_row = prev_map.get(item["id"], {})
+
+            if rule_err or not resolved_store:
+                results.append({
+                    "id": item["id"],
+                    "name": item["name"],
+                    "type": item_type,
+                    "condition": item.get("condition", ""),
+                    "jan": item.get("jan", ""),
+                    "store": item.get("store", ""),
+                    "url": item.get("url", ""),
+                    "page_title": prev_row.get("page_title", ""),
+                    "price": prev_row.get("price"),
+                    "prev_price": prev_row.get("prev_price"),
+                    "diff": 0,
+                    "status": f"error:{rule_err}",
+                    "updated_at": prev_row.get("updated_at"),
+                    "last_checked_at": now_jst,
+                })
+                continue
+
             target_url = with_cache_buster(item["url"])
             price = None
             page_title = ""
@@ -103,15 +179,20 @@ def main():
                 try:
                     page.goto(target_url, wait_until="domcontentloaded", timeout=30000)
                     page.wait_for_timeout(1500)
-                    price, page_title = extract_homura_price(page)
+                    if resolved_store == "kaitori_homura":
+                        price, page_title = extract_homura_price(page)
+                    elif resolved_store == "morimori_kaitori":
+                        price, page_title = extract_morimori_price(
+                            page, item.get("price_label", "通常")
+                        )
                     if price is not None:
                         break
                     error_msg = "price_not_found"
                 except Exception as e:
-                    error_msg = f"error:{type(e).__name__}"
+                    short_err = str(e).splitlines()[0][:120] if str(e) else ""
+                    error_msg = f"error:{type(e).__name__}:{short_err}"
+                    print(f"[{item['id']}] attempt {attempt} error: {repr(e)}")
                 time.sleep(2)
-
-            prev_row = prev_map.get(item["id"], {})
 
             if price is not None:
                 prev_price = prev_row.get("price")
@@ -119,9 +200,10 @@ def main():
                 results.append({
                     "id": item["id"],
                     "name": item["name"],
-                    "condition": item["condition"],
-                    "jan": item["jan"],
-                    "store": item["store"],
+                    "type": item_type,
+                    "condition": item.get("condition", ""),
+                    "jan": item.get("jan", ""),
+                    "store": resolved_store,
                     "url": item["url"],
                     "page_title": page_title,
                     "price": price,
@@ -131,13 +213,13 @@ def main():
                     "updated_at": now_jst,
                 })
             else:
-                # 取得失敗時は前回価格を維持して壊さない
                 results.append({
                     "id": item["id"],
                     "name": item["name"],
-                    "condition": item["condition"],
-                    "jan": item["jan"],
-                    "store": item["store"],
+                    "type": item_type,
+                    "condition": item.get("condition", ""),
+                    "jan": item.get("jan", ""),
+                    "store": resolved_store,
                     "url": item["url"],
                     "page_title": page_title or prev_row.get("page_title", ""),
                     "price": prev_row.get("price"),
