@@ -138,11 +138,9 @@ def main():
                 "AppleWebKit/537.36 (KHTML, like Gecko) "
                 "Chrome/131.0.0.0 Safari/537.36"
             ),
-            extra_http_headers={
-                "Cache-Control": "no-cache, no-store, must-revalidate",
-                "Pragma": "no-cache",
-                "Expires": "0",
-            },
+            locale="ja-JP",
+            timezone_id="Asia/Tokyo",
+            viewport={"width": 1280, "height": 800},
         )
         page = context.new_page()
 
@@ -170,7 +168,12 @@ def main():
                 })
                 continue
 
-            target_url = with_cache_buster(item["url"])
+            # 森森買取はクエリ付与なしでアクセスし、ホムラのみキャッシュ回避クエリを付与
+            target_url = (
+                item["url"]
+                if resolved_store == "morimori_kaitori"
+                else with_cache_buster(item["url"])
+            )
             price = None
             page_title = ""
             error_msg = None
