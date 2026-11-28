@@ -1,3 +1,4 @@
+import argparse
 import json
 import re
 import time
@@ -10,6 +11,17 @@ JST = timezone(timedelta(hours=9))
 BASE_DIR = Path(__file__).resolve().parent
 ITEMS_PATH = BASE_DIR / "items.json"
 OUTPUT_PATH = BASE_DIR / "prices.json"
+
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--store",
+        choices=["all", "kaitori_homura", "morimori_kaitori"],
+        default="all",
+        help="取得対象店舗（all / kaitori_homura / morimori_kaitori）",
+    )
+    return parser.parse_args()
 
 
 def with_cache_buster(url: str) -> str:
@@ -39,17 +51,9 @@ def get_page_title(page) -> str:
 
 
 def extract_homura_price(page) -> tuple[int | None, str]:
-    """
-    メイン商品エリアから買取価格（円）とページタイトルを抽出する。
-    下部「強化買取商品」の金額を拾わないよう、本文テキストから「買取価格（税込）」付近を優先探索する。
-    """
     title = get_page_title(page)
 
-    selectors = [
-        "text=買取価格（税込）",
-        "text=買取金額（税込）",
-    ]
-    for sel in selectors:
+    for sel in ["text=買取価格（税込）", "text=買取金額（税込）"]:
         loc = page.locator(sel).first
         if loc.count() > 0:
             parent_text = loc.locator(
@@ -62,8 +66,7 @@ def extract_homura_price(page) -> tuple[int | None, str]:
     body_text = page.locator("body").inner_text()
     idx = body_text.find("買取価格")
     if idx != -1:
-        snippet = body_text[idx : idx + 120]
-        price = parse_yen(snippet)
+        price = parse_yen(body_text[idx : idx + 120])
         if price is not None:
             return price, title
 
@@ -71,10 +74,6 @@ def extract_homura_price(page) -> tuple[int | None, str]:
 
 
 def extract_morimori_price(page, price_label: str = "通常") -> tuple[int | None, str]:
-    """
-    森森買取ページから「通常買取（買取価格）」を抽出する。
-    「※預かり買取価格」「※即フリ買取価格」より手前の通常買取欄を優先する。
-    """
     title = get_page_title(page)
     body_text = page.locator("body").inner_text()
 
@@ -121,6 +120,7 @@ def load_previous_prices() -> dict:
 
 
 def main():
+    args = parse_args()
     with ITEMS_PATH.open("r", encoding="utf-8") as f:
         items = json.load(f)
 
@@ -128,7 +128,7 @@ def main():
     prev_map = {row["id"]: row for row in prev_data.get("items", [])}
     now_jst = datetime.now(JST).isoformat()
 
-    results = []
+    updated_rows = {}
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -149,8 +149,11 @@ def main():
             resolved_store, rule_err = resolve_store_and_type(item)
             prev_row = prev_map.get(item["id"], {})
 
+            if args.store != "all" and resolved_store != args.store:
+                continue
+
             if rule_err or not resolved_store:
-                results.append({
+                updated_rows[item["id"]] = {
                     "id": item["id"],
                     "name": item["name"],
                     "type": item_type,
@@ -165,10 +168,9 @@ def main():
                     "status": f"error:{rule_err}",
                     "updated_at": prev_row.get("updated_at"),
                     "last_checked_at": now_jst,
-                })
+                }
                 continue
 
-            # 森森買取はクエリ付与なしでアクセスし、ホムラのみキャッシュ回避クエリを付与
             target_url = (
                 item["url"]
                 if resolved_store == "morimori_kaitori"
@@ -200,7 +202,7 @@ def main():
             if price is not None:
                 prev_price = prev_row.get("price")
                 diff = (price - prev_price) if isinstance(prev_price, int) else 0
-                results.append({
+                updated_rows[item["id"]] = {
                     "id": item["id"],
                     "name": item["name"],
                     "type": item_type,
@@ -214,9 +216,9 @@ def main():
                     "diff": diff,
                     "status": "ok",
                     "updated_at": now_jst,
-                })
+                }
             else:
-                results.append({
+                updated_rows[item["id"]] = {
                     "id": item["id"],
                     "name": item["name"],
                     "type": item_type,
@@ -231,15 +233,21 @@ def main():
                     "status": error_msg or "failed",
                     "updated_at": prev_row.get("updated_at"),
                     "last_checked_at": now_jst,
-                })
+                }
 
             time.sleep(2)
 
         browser.close()
 
+    merged_map = dict(prev_map)
+    merged_map.update(updated_rows)
+    final_items = [
+        merged_map[item["id"]] for item in items if item["id"] in merged_map
+    ]
+
     output = {
         "updated_at": now_jst,
-        "items": results,
+        "items": final_items,
     }
     with OUTPUT_PATH.open("w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
