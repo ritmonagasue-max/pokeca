@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T01:08:21.747511+09:00",
+  "updated_at": "2026-11-29T13:54:33.413952+09:00",
   "items": [
     {
       "id": "storm-emeralda-shrink",
@@ -14,7 +14,7 @@
       "prev_price": 6000,
       "diff": 0,
       "status": "ok",
-      "updated_at": "2026-11-29T01:08:21.747511+09:00"
+      "updated_at": "2026-11-29T13:54:33.413952+09:00"
     },
     {
       "id": "storm-emeralda-noshrink",
@@ -29,7 +29,7 @@
       "prev_price": 5600,
       "diff": 0,
       "status": "ok",
-      "updated_at": "2026-11-29T01:08:21.747511+09:00"
+      "updated_at": "2026-11-29T13:54:33.413952+09:00"
     },
     {
       "id": "mega-lucario-ex-mur-092-psa10",
@@ -45,7 +45,7 @@
       "diff": 0,
       "status": "error:Error:Page.goto: net::ERR_EMPTY_RESPONSE at https://www.morimori-kaitori.jp/category/2401009/product/344388",
       "updated_at": null,
-      "last_checked_at": "2026-11-29T01:08:21.747511+09:00"
+      "last_checked_at": "2026-11-29T13:54:33.413952+09:00"
     }
   ]
 }
