@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T04:32:42.076121+09:00",
+  "updated_at": "2026-12-04T08:06:42.438998+09:00",
   "items": [
     {
       "id": "storm-emeralda-shrink",
@@ -10,11 +10,11 @@
       "store": "kaitori_homura",
       "url": "https://kaitori-homura.com/products/6933",
       "page_title": "【BOX】ストームエメラルダ",
-      "price": 6800,
-      "prev_price": 6200,
-      "diff": 600,
+      "price": 7000,
+      "prev_price": 6800,
+      "diff": 200,
       "status": "ok",
-      "updated_at": "2026-12-03T04:32:42.076121+09:00"
+      "updated_at": "2026-12-04T08:06:42.438998+09:00"
     },
     {
       "id": "storm-emeralda-noshrink",
@@ -25,11 +25,11 @@
       "store": "kaitori_homura",
       "url": "https://kaitori-homura.com/products/6934",
       "page_title": "【シュリンク無しBOX】ストームエメラルダ",
-      "price": 6800,
-      "prev_price": 6200,
-      "diff": 600,
+      "price": 7000,
+      "prev_price": 6800,
+      "diff": 200,
       "status": "ok",
-      "updated_at": "2026-12-03T04:32:42.076121+09:00"
+      "updated_at": "2026-12-04T08:06:42.438998+09:00"
     },
     {
       "id": "mega-lucario-ex-mur-092-psa10",
@@ -45,7 +45,7 @@
       "diff": 0,
       "status": "error:Error:Page.goto: net::ERR_EMPTY_RESPONSE at https://www.morimori-kaitori.jp/category/2401009/product/344388",
       "updated_at": null,
-      "last_checked_at": "2026-12-03T04:32:42.076121+09:00"
+      "last_checked_at": "2026-12-04T08:06:42.438998+09:00"
     }
   ]
 }
